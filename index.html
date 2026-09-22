@@ -113,14 +113,14 @@ and a renderer (<cite>gsmd</cite> for Gradescope Markdown, <cite>dsctex</cite> f
 and pass them along with the problem source to <cite>panprob.convert</cite>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">In</span> <span class="p">[</span><span class="mi">1</span><span class="p">]:</span> <span class="kn">import</span><span class="w"> </span><span class="nn">panprob</span>
 
-<span class="n">In</span> <span class="p">[</span><span class="mi">2</span><span class="p">]:</span> <span class="n">source</span> <span class="o">=</span> <span class="s1">&#39;&#39;&#39;</span>
+<span class="n">In</span> <span class="p">[</span><span class="mi">2</span><span class="p">]:</span> <span class="n">source</span> <span class="o">=</span> <span class="s1">'''</span>
 <span class="s1">   ...: This problem was originally written in Gradescope Markdown.</span>
 <span class="s1">   ...:</span>
 <span class="s1">   ...: (x) True</span>
 <span class="s1">   ...: ( ) False</span>
-<span class="s1">   ...: &#39;&#39;&#39;</span>
+<span class="s1">   ...: '''</span>
 
-<span class="n">In</span> <span class="p">[</span><span class="mi">3</span><span class="p">]:</span> <span class="n">panprob</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">parser</span><span class="o">=</span><span class="s2">&quot;gsmd&quot;</span><span class="p">,</span> <span class="n">renderer</span><span class="o">=</span><span class="s2">&quot;dsctex&quot;</span><span class="p">)</span>
+<span class="n">In</span> <span class="p">[</span><span class="mi">3</span><span class="p">]:</span> <span class="n">panprob</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">parser</span><span class="o">=</span><span class="s2">"gsmd"</span><span class="p">,</span> <span class="n">renderer</span><span class="o">=</span><span class="s2">"dsctex"</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>The result is the LaTeX below:</p>

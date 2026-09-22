@@ -195,15 +195,15 @@ forced paragraph breaks.</p>
 <p>Suppose we have the following tree:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Problem</span><span class="p">(</span><span class="n">children</span><span class="o">=</span><span class="p">[</span>
     <span class="n">Blob</span><span class="p">(</span><span class="n">children</span><span class="o">=</span><span class="p">[</span>
-        <span class="n">Text</span><span class="p">(</span><span class="s2">&quot;This is a paragraph.&quot;</span><span class="p">),</span>
+        <span class="n">Text</span><span class="p">(</span><span class="s2">"This is a paragraph."</span><span class="p">),</span>
         <span class="n">ParBreak</span><span class="p">(),</span>
-        <span class="n">Text</span><span class="p">(</span><span class="s2">&quot;This is another paragraph with &quot;</span><span class="p">)</span>
+        <span class="n">Text</span><span class="p">(</span><span class="s2">"This is another paragraph with "</span><span class="p">)</span>
     <span class="p">]),</span>
     <span class="n">Blob</span><span class="p">(</span><span class="n">children</span><span class="o">=</span><span class="p">[</span>
-        <span class="n">Text</span><span class="p">(</span><span class="s2">&quot;two&quot;</span><span class="p">,</span> <span class="n">bold</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+        <span class="n">Text</span><span class="p">(</span><span class="s2">"two"</span><span class="p">,</span> <span class="n">bold</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
     <span class="p">]),</span>
     <span class="n">Blob</span><span class="p">(</span><span class="n">children</span><span class="o">=</span><span class="p">[</span>
-        <span class="n">Text</span><span class="p">(</span><span class="s2">&quot; sentences.&quot;</span><span class="p">),</span>
+        <span class="n">Text</span><span class="p">(</span><span class="s2">" sentences."</span><span class="p">),</span>
     <span class="p">])</span>
 <span class="p">])</span>
 </pre></div>
@@ -212,12 +212,12 @@ forced paragraph breaks.</p>
 <p>When we run <a class="reference internal" href="#panprob.postprocessors.paragraphize" title="panprob.postprocessors.paragraphize"><code class="xref py py-func docutils literal notranslate"><span class="pre">paragraphize()</span></code></a> on this tree, we get the result below:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Problem</span><span class="p">(</span><span class="n">children</span><span class="o">=</span><span class="p">[</span>
     <span class="n">Paragraph</span><span class="p">(</span><span class="n">children</span><span class="o">=</span><span class="p">[</span>
-        <span class="n">Text</span><span class="p">(</span><span class="s2">&quot;This is a paragraph.&quot;</span><span class="p">),</span>
+        <span class="n">Text</span><span class="p">(</span><span class="s2">"This is a paragraph."</span><span class="p">),</span>
     <span class="p">]),</span>
     <span class="n">Paragraph</span><span class="p">(</span><span class="n">children</span><span class="o">=</span><span class="p">[</span>
-        <span class="n">Text</span><span class="p">(</span><span class="s2">&quot;This is another paragraph with &quot;</span><span class="p">),</span>
-        <span class="n">Text</span><span class="p">(</span><span class="s2">&quot;two&quot;</span><span class="p">,</span> <span class="n">bold</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
-        <span class="n">Text</span><span class="p">(</span><span class="s2">&quot; sentences.&quot;</span><span class="p">),</span>
+        <span class="n">Text</span><span class="p">(</span><span class="s2">"This is another paragraph with "</span><span class="p">),</span>
+        <span class="n">Text</span><span class="p">(</span><span class="s2">"two"</span><span class="p">,</span> <span class="n">bold</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+        <span class="n">Text</span><span class="p">(</span><span class="s2">" sentences."</span><span class="p">),</span>
     <span class="p">])</span>
 <span class="p">)</span>
 </pre></div>

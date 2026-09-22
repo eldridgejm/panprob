@@ -346,9 +346,9 @@ And this is another.
 </div>
 <p>Can be represented in a <a class="reference internal" href="#panprob.ast.Blob" title="panprob.ast.Blob"><code class="xref py py-class docutils literal notranslate"><span class="pre">Blob</span></code></a> as:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Blob</span><span class="p">(</span><span class="n">children</span><span class="o">=</span><span class="p">[</span>
-    <span class="n">Text</span><span class="p">(</span><span class="s2">&quot;This is a single paragraph.&quot;</span><span class="p">),</span>
+    <span class="n">Text</span><span class="p">(</span><span class="s2">"This is a single paragraph."</span><span class="p">),</span>
     <span class="n">ParBreak</span><span class="p">(),</span>
-    <span class="n">Text</span><span class="p">(</span><span class="s2">&quot;And this is another.&quot;</span><span class="p">)</span>
+    <span class="n">Text</span><span class="p">(</span><span class="s2">"And this is another."</span><span class="p">)</span>
 <span class="p">])</span>
 </pre></div>
 </div>
@@ -657,14 +657,14 @@ highlighting.</p>
 <p>The below shows an example of creating an AST by hand:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ast</span><span class="o">.</span><span class="n">Problem</span><span class="p">(</span><span class="n">children</span><span class="o">=</span><span class="p">[</span>
     <span class="n">ast</span><span class="o">.</span><span class="n">Paragraph</span><span class="p">(</span><span class="n">children</span><span class="o">=</span><span class="p">[</span>
-        <span class="n">ast</span><span class="o">.</span><span class="n">Text</span><span class="p">(</span><span class="s2">&quot;Is &#39;hello world&#39; a common test phrase?&quot;</span><span class="p">),</span>
+        <span class="n">ast</span><span class="o">.</span><span class="n">Text</span><span class="p">(</span><span class="s2">"Is 'hello world' a common test phrase?"</span><span class="p">),</span>
     <span class="p">]),</span>
     <span class="n">ast</span><span class="o">.</span><span class="n">TrueFalse</span><span class="p">(</span><span class="kc">True</span><span class="p">),</span>
     <span class="n">ast</span><span class="o">.</span><span class="n">Solution</span><span class="p">(</span><span class="n">children</span><span class="o">=</span><span class="p">[</span>
         <span class="n">ast</span><span class="o">.</span><span class="n">Paragraph</span><span class="p">(</span><span class="n">children</span><span class="o">=</span><span class="p">[</span>
-            <span class="n">ast</span><span class="o">.</span><span class="n">Text</span><span class="p">(</span><span class="s2">&quot;Yes, it is. In fact, it is &quot;</span><span class="p">),</span>
-            <span class="n">ast</span><span class="o">.</span><span class="n">Text</span><span class="p">(</span><span class="s2">&quot;very&quot;</span><span class="p">,</span> <span class="n">bold</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
-            <span class="n">ast</span><span class="o">.</span><span class="n">Text</span><span class="p">(</span><span class="s2">&quot; common.&quot;</span><span class="p">),</span>
+            <span class="n">ast</span><span class="o">.</span><span class="n">Text</span><span class="p">(</span><span class="s2">"Yes, it is. In fact, it is "</span><span class="p">),</span>
+            <span class="n">ast</span><span class="o">.</span><span class="n">Text</span><span class="p">(</span><span class="s2">"very"</span><span class="p">,</span> <span class="n">bold</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+            <span class="n">ast</span><span class="o">.</span><span class="n">Text</span><span class="p">(</span><span class="s2">" common."</span><span class="p">),</span>
         <span class="p">]),</span>
     <span class="p">]),</span>
 <span class="p">])</span>
