@@ -16,6 +16,8 @@
           python3Packages.buildPythonPackage rec {
             name = "panprob";
             src = ./.;
+            pyproject = true;
+            build-system = [ python3Packages.setuptools ];
             propagatedBuildInputs = with python3Packages; [
               pyyaml
 
@@ -29,6 +31,8 @@
                     url = "https://files.pythonhosted.org/packages/84/58/1c503390ed1a81cdcbff811dbf7a54132994acef8dd2194d55cf657a9e97/TexSoup-0.3.1.tar.gz";
                     sha256 = "02xpvmhy174z6svpghzq4gs2bsyh0jxc2i7mark8ls73mg82lsrz";
                   };
+                  pyproject = true;
+                  build-system = [ setuptools ];
                   doCheck = false;
                 }
               )
@@ -46,18 +50,14 @@
                     rev = "v${version}";
                     sha256 = "sha256-4o+o5V6J+vthRqLWFFcmSSsyhVrkkJ6HZ2dCxJ+0KZM=";
                   };
-                  nativeBuildInputs = with python3Packages; [pdm-pep517 pdm-backend];
+                  nativeBuildInputs = [pdm-pep517 pdm-backend];
                   doCheck = false;
                 }
               )
             ];
-            nativeBuildInputs = with python3Packages; [
-              pytest
-              sphinx
-              sphinx_rtd_theme
-              black
-              pip
-            ];
+            nativeBuildInputs =
+              (with python3Packages; [pytest sphinx black pip])
+              ++ [(python3Packages.sphinx-rtd-theme or python3Packages.sphinx_rtd_theme)];
             doCheck = true;
           }
     );
