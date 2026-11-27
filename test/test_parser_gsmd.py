@@ -523,3 +523,51 @@ def test_inline_image_raises_error():
 
     with raises(exceptions.ParseError):
         parse(md)
+
+
+# line breaks ==========================================================================
+
+
+def test_soft_line_break_becomes_a_space():
+    md = dedent(
+        """
+        Consider the tree.
+        Define $$x$$ to be
+        **its height**.
+        """
+    )
+
+    assert parse(md) == ast.Problem(
+        children=[
+            ast.Paragraph(
+                children=[
+                    ast.Text("Consider the tree."),
+                    ast.Text(" "),
+                    ast.Text("Define "),
+                    ast.InlineMath("x"),
+                    ast.Text(" to be"),
+                    ast.Text(" "),
+                    ast.Text("its height", bold=True),
+                    ast.Text("."),
+                ]
+            )
+        ]
+    )
+
+
+def test_hard_line_break_becomes_a_space():
+    md = "one  \ntwo\\\nthree\n"
+
+    assert parse(md) == ast.Problem(
+        children=[
+            ast.Paragraph(
+                children=[
+                    ast.Text("one"),
+                    ast.Text(" "),
+                    ast.Text("two"),
+                    ast.Text(" "),
+                    ast.Text("three"),
+                ]
+            )
+        ]
+    )

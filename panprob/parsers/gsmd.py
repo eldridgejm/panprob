@@ -347,7 +347,11 @@ def _convert_blank_line(marko_element, convert):
 
 @_converter(marko.inline.LineBreak)
 def _convert_line_break(marko_element, convert):
-    return ast.Blob(children=[])
+    # a soft line break (a newline within a paragraph) separates words, so it
+    # becomes a space. The AST has no node for a hard line break (two trailing
+    # spaces or a backslash), so it becomes a space too, rather than gluing the
+    # lines together.
+    return ast.Blob(children=[ast.Text(" ")])
 
 
 @_converter(marko.block.Paragraph)
