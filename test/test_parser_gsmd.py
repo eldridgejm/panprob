@@ -274,6 +274,70 @@ def test_solution_contents_are_parsed():
     assert parse(md) == expected
 
 
+def test_solution_on_consecutive_lines_is_one_solution_with_paragraphs():
+    md = dedent(
+        """
+        [[$$x = 42$$.]]
+        [[Because it is the answer.]]
+        """
+    )
+
+    expected = ast.Problem(
+        children=[
+            ast.Solution(
+                children=[
+                    ast.Paragraph(children=[ast.InlineMath("x = 42"), ast.Text(".")]),
+                    ast.Paragraph(children=[ast.Text("Because it is the answer.")]),
+                ]
+            ),
+        ]
+    )
+
+    assert parse(md) == expected
+
+
+def test_empty_solution_lines_between_paragraphs_are_ignored():
+    md = dedent(
+        """
+        [[First.]]
+        [[]]
+        [[Second.]]
+        """
+    )
+
+    expected = ast.Problem(
+        children=[
+            ast.Solution(
+                children=[
+                    ast.Paragraph(children=[ast.Text("First.")]),
+                    ast.Paragraph(children=[ast.Text("Second.")]),
+                ]
+            ),
+        ]
+    )
+
+    assert parse(md) == expected
+
+
+def test_solutions_separated_by_a_blank_line_are_separate():
+    md = dedent(
+        """
+        [[First.]]
+
+        [[Second.]]
+        """
+    )
+
+    expected = ast.Problem(
+        children=[
+            ast.Solution(children=[ast.Paragraph(children=[ast.Text("First.")])]),
+            ast.Solution(children=[ast.Paragraph(children=[ast.Text("Second.")])]),
+        ]
+    )
+
+    assert parse(md) == expected
+
+
 def test_multiple_choices():
     md = dedent(
         """

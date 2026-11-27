@@ -100,9 +100,17 @@ class _Solution(marko.block.BlockElement):
 
         [[This is the solution]]
 
-    It should be contained on a single line in the source.
+    Each ``[[...]]`` must be on a single line in the source. A solution with
+    several paragraphs is written as consecutive ``[[...]]`` lines, one per
+    paragraph, as Gradescope does (and as panprob's GSMD renderer writes it):
 
-    The contents of the solution are parsed recursively.
+        [[$$\\Theta(n)$$.]]
+        [[The loop runs $$n$$ times.]]
+
+    These are one solution, not two. Empty ``[[]]`` lines between them are
+    allowed, and ignored.
+
+    The contents of each paragraph are parsed recursively.
 
     Attributes
     ----------
@@ -115,17 +123,23 @@ class _Solution(marko.block.BlockElement):
 
     @classmethod
     def match(cls, source):
-        return source.expect_re(r"\[\[(.+)\]\]")
+        # the line's newline is part of the match, so that consuming it moves
+        # the source to the next line, which may continue the solution
+        return source.expect_re(r"\[\[(.*)\]\][ \t]*\n?")
 
     @classmethod
     def parse(cls, source):
         element = cls()
-        match = source.match
+        paragraphs = []
+        while cls.match(source):
+            paragraphs.append(source.match.group(1))
+            source.consume()
         # the result of _MARKO_PARSER.parse should be a list with a single
         # element: a marko.block.Document object. Its children are the actual
-        # contents of the solution:
-        element.children = _MARKO_PARSER.parse(match.group(1)).children
-        source.consume()
+        # contents of the solution. A blank line between the paragraphs keeps
+        # them apart:
+        contents = "\n\n".join(p for p in paragraphs if p.strip())
+        element.children = _MARKO_PARSER.parse(contents).children
         return element
 
 
