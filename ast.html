@@ -277,8 +277,9 @@ function; see their documentation for more details.</p>
 <dd><p>Text, optionally bold and/or italic.</p>
 <p>Upon passing the text to the constructor, all newlines are replaced with
 spaces. All repeated whitespace is replaced with a single space.</p>
-<p>The text cannot be empty, and it cannot only be whitespace. If either of
-these conditions are violated, an <code class="xref py py-class docutils literal notranslate"><span class="pre">Error</span></code> will be raised.</p>
+<p>The text cannot be empty; if it is, an <code class="xref py py-class docutils literal notranslate"><span class="pre">Error</span></code> will be raised. It can
+be only whitespace (which becomes a single space), as in the space between two
+pieces of inline math.</p>
 <p>A <a class="reference internal" href="#panprob.ast.Text" title="panprob.ast.Text"><code class="xref py py-class docutils literal notranslate"><span class="pre">Text</span></code></a> node is a leaf node.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="panprob.ast.Text.text">
