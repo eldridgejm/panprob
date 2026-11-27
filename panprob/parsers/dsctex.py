@@ -485,11 +485,33 @@ def _convert_inlineresponsebox(cmd: Command, convert):
 # blobify ==============================================================================
 
 
+# TeX's ligatures for quotes and dashes, in the order they must be replaced (so that
+# "---" isn't read as "--" followed by "-")
+_TYPOGRAPHY = [
+    ("---", "\u2014"),  # em dash
+    ("--", "\u2013"),  # en dash
+    ("``", "\u201c"),  # left double quote
+    ("''", "\u201d"),  # right double quote
+]
+
+
+def _typeset(s: str) -> str:
+    """Converts TeX's quote and dash ligatures in text to Unicode characters.
+
+    This is only applied to text: math and code are taken from the raw source.
+
+    """
+    for tex, char in _TYPOGRAPHY:
+        s = s.replace(tex, char)
+    return s
+
+
 def _blobify(s: str) -> ast.Blob:
     """Creates a :class:`Blob` from a string.
 
     This splits the string on double newlines, and creates a :class:`Text` node
-    for each chunk, separated by :class:`ParBreak` nodes.
+    for each chunk, separated by :class:`ParBreak` nodes. TeX's quote and dash
+    ligatures are converted to Unicode characters (see :func:`_typeset`).
 
     Parameters
     ----------
@@ -503,7 +525,7 @@ def _blobify(s: str) -> ast.Blob:
 
     """
     # as in TeX, a paragraph break is a line containing only whitespace
-    chunks = re.split(r"\n[ \t]*\n", s)
+    chunks = re.split(r"\n[ \t]*\n", _typeset(s))
 
     children = []
     for i, chunk in enumerate(chunks):

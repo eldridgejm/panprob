@@ -960,6 +960,80 @@ def test_environment_arguments_separated_by_whitespace():
     )
 
 
+# typography ===========================================================================
+
+
+def test_converts_tex_quotes_and_dashes_in_text():
+    tree = parse(r"\begin{prob}a ``2-chain'' graph -- pages 1--2 --- done\end{prob}")
+
+    assert tree == ast.Problem(
+        children=[
+            ast.Paragraph(
+                children=[ast.Text("a “2-chain” graph – pages 1–2 — done")]
+            )
+        ]
+    )
+
+
+def test_converts_quotes_around_commands_and_math():
+    tree = parse(r"\begin{prob}``$x$'' and $a$--$b$\end{prob}")
+
+    assert tree == ast.Problem(
+        children=[
+            ast.Paragraph(
+                children=[
+                    ast.Text("“"),
+                    ast.InlineMath("x"),
+                    ast.Text("” and "),
+                    ast.InlineMath("a"),
+                    ast.Text("–"),
+                    ast.InlineMath("b"),
+                ]
+            )
+        ]
+    )
+
+
+def test_does_not_convert_typography_in_math_or_code():
+    tree = parse(
+        dedent(
+            r"""
+            \begin{prob}
+                $x'' -- y$ \mintinline{python}{x -- y}
+
+                $$f'' --- g$$
+
+                \begin{minted}{python}
+                x = "``" # <-- here
+                \end{minted}
+            \end{prob}
+            """
+        )
+    )
+
+    assert tree == ast.Problem(
+        children=[
+            ast.Paragraph(
+                children=[
+                    ast.InlineMath("x'' -- y"),
+                    ast.Text(" "),
+                    ast.InlineCode("python", "x -- y"),
+                ]
+            ),
+            ast.DisplayMath("f'' --- g"),
+            ast.Code("python", '\nx = "``" # <-- here\n'),
+        ]
+    )
+
+
+def test_leaves_single_quotes_and_hyphens_alone():
+    tree = parse(r"\begin{prob}it's a well-known `fact'\end{prob}")
+
+    assert tree == ast.Problem(
+        children=[ast.Paragraph(children=[ast.Text("it's a well-known `fact'")])]
+    )
+
+
 # custom converters ====================================================================
 
 
