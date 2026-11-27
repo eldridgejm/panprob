@@ -35,17 +35,42 @@ from ..ast import Text, Paragraph, Node, InternalNode, Blob, ParBreak
 
 
 def _fixup_paragraph_spacing(paragraph: Paragraph) -> Paragraph:
-    """Removes spaces at the beginning and end of paragraphs."""
+    """Removes spaces at the beginning and end of paragraphs.
+
+    Text nodes that are left empty (e.g., the newline after the last piece of
+    inline math in a paragraph) are removed.
+
+    """
+    children = [copy.copy(child) for child in paragraph.children]
+
+    while children and isinstance(children[0], Text):
+        children[0].text = children[0].text.lstrip()
+        if children[0].text:
+            break
+        children.pop(0)
+
+    while children and isinstance(children[-1], Text):
+        children[-1].text = children[-1].text.rstrip()
+        if children[-1].text:
+            break
+        children.pop()
+
     paragraph = copy.copy(paragraph)
-    paragraph.children = tuple(copy.copy(child) for child in paragraph.children)
-
-    if isinstance(paragraph.children[0], Text):
-        paragraph.children[0].text = paragraph.children[0].text.lstrip()
-
-    if isinstance(paragraph.children[-1], Text):
-        paragraph.children[-1].text = paragraph.children[-1].text.rstrip()
-
+    paragraph.children = tuple(children)
     return paragraph
+
+
+def _is_blank(paragraph: Paragraph) -> bool:
+    """Whether the paragraph contains only whitespace text.
+
+    Such paragraphs come from the whitespace between block-level nodes, like the
+    newline between a solution and a list of choices.
+
+    """
+    return all(
+        isinstance(child, Text) and not child.text.strip()
+        for child in paragraph.children
+    )
 
 
 def paragraphize(node: InternalNode) -> InternalNode:
@@ -131,8 +156,9 @@ def paragraphize(node: InternalNode) -> InternalNode:
     new_children = []
     for is_allowed_in_paragraph, children in groups:
         if is_allowed_in_paragraph:
-            paragraph = _fixup_paragraph_spacing(Paragraph(children=children))
-            new_children.append(paragraph)
+            paragraph = Paragraph(children=children)
+            if not _is_blank(paragraph):
+                new_children.append(_fixup_paragraph_spacing(paragraph))
         else:
             new_children.extend(c for c in children if not isinstance(c, ParBreak))
 

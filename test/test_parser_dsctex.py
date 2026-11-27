@@ -762,6 +762,204 @@ def test_include_graphics_ignores_optional_argument():
     )
 
 
+# whitespace ===========================================================================
+
+# TexSoup's .contents omits whitespace-only strings, so these spaces and paragraph
+# breaks used to be lost.
+
+
+def test_keeps_space_after_inline_math():
+    tree = parse(r"\begin{prob}is $c, d$ (4 edges)\end{prob}")
+
+    assert tree == ast.Problem(
+        children=[
+            ast.Paragraph(
+                children=[
+                    ast.Text("is "),
+                    ast.InlineMath("c, d"),
+                    ast.Text(" (4 edges)"),
+                ]
+            )
+        ]
+    )
+
+
+def test_keeps_space_after_command():
+    tree = parse(r"\begin{prob}\emph{exactly} $V-1$ times\end{prob}")
+
+    assert tree == ast.Problem(
+        children=[
+            ast.Paragraph(
+                children=[
+                    ast.Text("exactly", italic=True),
+                    ast.Text(" "),
+                    ast.InlineMath("V-1"),
+                    ast.Text(" times"),
+                ]
+            )
+        ]
+    )
+
+
+def test_keeps_space_between_inline_math_and_inline_code():
+    tree = parse(r"\begin{prob}$x$ \mintinline{python}{y} $z$\end{prob}")
+
+    assert tree == ast.Problem(
+        children=[
+            ast.Paragraph(
+                children=[
+                    ast.InlineMath("x"),
+                    ast.Text(" "),
+                    ast.InlineCode("python", "y"),
+                    ast.Text(" "),
+                    ast.InlineMath("z"),
+                ]
+            )
+        ]
+    )
+
+
+def test_keeps_space_inside_command_argument():
+    tree = parse(r"\begin{prob}\inlineresponsebox{$x$ $y$}\end{prob}")
+
+    assert tree == ast.Problem(
+        children=[
+            ast.Paragraph(
+                children=[
+                    ast.InlineResponseBox(
+                        children=[ast.InlineMath("x"), ast.Text(" "), ast.InlineMath("y")]
+                    )
+                ]
+            )
+        ]
+    )
+
+
+def test_paragraph_break_after_inline_math():
+    tree = parse(
+        dedent(
+            r"""
+            \begin{prob}
+                The answer is $\Theta(1)$
+
+                Let $n$ be the length.
+            \end{prob}
+            """
+        )
+    )
+
+    assert tree == ast.Problem(
+        children=[
+            ast.Paragraph(
+                children=[ast.Text("The answer is "), ast.InlineMath(r"\Theta(1)")]
+            ),
+            ast.Paragraph(
+                children=[
+                    ast.Text("Let "),
+                    ast.InlineMath("n"),
+                    ast.Text(" be the length."),
+                ]
+            ),
+        ]
+    )
+
+
+def test_paragraph_break_on_a_line_of_spaces():
+    tree = parse("\\begin{prob}\n    one\n    \n    two\n\\end{prob}")
+
+    assert tree == ast.Problem(
+        children=[
+            ast.Paragraph(children=[ast.Text("one")]),
+            ast.Paragraph(children=[ast.Text("two")]),
+        ]
+    )
+
+
+def test_whitespace_between_blocks_makes_no_paragraphs():
+    tree = parse(
+        dedent(
+            r"""
+            \begin{prob}
+                $$x$$
+
+                \begin{choices}
+                    \choice one
+
+                    \correctchoice{two}
+
+                \end{choices}
+
+                \begin{soln}
+                    Because.
+                \end{soln}
+
+            \end{prob}
+            """
+        )
+    )
+
+    assert tree == ast.Problem(
+        children=[
+            ast.DisplayMath("x"),
+            ast.MultipleChoice(
+                children=[
+                    ast.Choice(children=[ast.Paragraph(children=[ast.Text("one")])]),
+                    ast.Choice(
+                        correct=True,
+                        children=[ast.Paragraph(children=[ast.Text("two")])],
+                    ),
+                ]
+            ),
+            ast.Solution(children=[ast.Paragraph(children=[ast.Text("Because.")])]),
+        ]
+    )
+
+
+def test_minted_keeps_blank_lines_after_brackets_and_braces():
+    tree = parse(
+        dedent(
+            r"""
+            \begin{prob}
+                \begin{minted}{python}
+                x = arr[0]
+
+                y = {1: 2}
+
+                z = f(x)
+                \end{minted}
+            \end{prob}
+            """
+        )
+    )
+
+    code = "\nx = arr[0]\n\ny = {1: 2}\n\nz = f(x)\n"
+    assert tree == ast.Problem(children=[ast.Code("python", code)])
+
+
+def test_environment_arguments_separated_by_whitespace():
+    tree = parse(
+        dedent(
+            r"""
+            \begin{prob}
+                \begin{choices}[rectangle]
+                    \choice one
+                \end{choices}
+            \end{prob}
+            """
+        )
+    )
+
+    assert tree == ast.Problem(
+        children=[
+            ast.MultipleSelect(
+                children=[
+                    ast.Choice(children=[ast.Paragraph(children=[ast.Text("one")])])
+                ]
+            )
+        ]
+    )
+
+
 # custom converters ====================================================================
 
 

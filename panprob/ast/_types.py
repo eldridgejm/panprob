@@ -300,8 +300,9 @@ class Text(LeafNode):
     Upon passing the text to the constructor, all newlines are replaced with
     spaces. All repeated whitespace is replaced with a single space.
 
-    The text cannot be empty, and it cannot only be whitespace. If either of
-    these conditions are violated, an :class:`Error` will be raised.
+    The text cannot be empty; if it is, an :class:`Error` will be raised. It can
+    be only whitespace (which becomes a single space), as in the space between two
+    pieces of inline math.
 
     A :class:`Text` node is a leaf node.
 
@@ -325,9 +326,6 @@ class Text(LeafNode):
         # replace all repeated whitespace with a single space.
         # this also has the effect of replacing all newlines with spaces.
         text = re.sub(r"\s+", " ", text)
-
-        if not text.strip():
-            raise Error("Text cannot contain only whitespace.")
 
         self.text = text
         self.bold = bold

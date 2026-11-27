@@ -86,3 +86,12 @@ def test_deep_copy():
 
     prob_2.children[0].children[0].text = "goodbye"
     assert prob_1.children[0].children[0].text == "hello"
+
+
+def test_text_can_be_only_whitespace():
+    assert ast.Text(" \n ").text == " "
+
+
+def test_text_cannot_be_empty():
+    with raises(exceptions.Error):
+        ast.Text("")

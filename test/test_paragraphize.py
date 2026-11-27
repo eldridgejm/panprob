@@ -34,3 +34,46 @@ def test_leaves_isolated_paragraphs_alone():
     tree = ast.Problem(children=[ast.Paragraph(children=[ast.Text("Testing")])])
     result = paragraphize(tree)
     assert result == tree
+
+
+def test_drops_paragraphs_of_only_whitespace():
+    tree = ast.Problem(
+        children=[
+            ast.Blob(children=[ast.Text("one")]),
+            ast.DisplayMath("x"),
+            ast.Blob(children=[ast.Text(" "), ast.Text("  ")]),
+            ast.DisplayMath("y"),
+        ]
+    )
+
+    assert paragraphize(tree) == ast.Problem(
+        children=[
+            ast.Paragraph(children=[ast.Text("one")]),
+            ast.DisplayMath("x"),
+            ast.DisplayMath("y"),
+        ]
+    )
+
+
+def test_removes_text_left_empty_at_paragraph_ends():
+    tree = ast.Problem(
+        children=[
+            ast.Blob(
+                children=[
+                    ast.Text(" "),
+                    ast.InlineMath("x"),
+                    ast.Text(" "),
+                    ast.InlineMath("y"),
+                    ast.Text(" "),
+                ]
+            ),
+        ]
+    )
+
+    assert paragraphize(tree) == ast.Problem(
+        children=[
+            ast.Paragraph(
+                children=[ast.InlineMath("x"), ast.Text(" "), ast.InlineMath("y")]
+            ),
+        ]
+    )

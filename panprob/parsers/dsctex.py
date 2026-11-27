@@ -20,6 +20,7 @@ information about the source format.
 
 from dataclasses import dataclass
 from typing import Union, List
+import re
 import textwrap
 
 import TexSoup
@@ -133,6 +134,39 @@ def _parse_source_into_latex_ast(latex: str) -> Environment:
         assert isinstance(node, Environment)
         return node
 
+    def _children_after_args(soup_node, n_args):
+        """The children of an environment, excluding its arguments.
+
+        This uses TexSoup's ``.all`` rather than ``.contents``, since the latter
+        omits whitespace-only strings, such as the space in ``$x$ (y)``. In ``.all``,
+        the arguments come first, possibly separated by whitespace, so we skip the
+        first ``n_args`` non-whitespace children and any whitespace among them.
+
+        """
+        children = list(soup_node.all)
+        i = 0
+        while n_args > 0 and i < len(children):
+            if not (isinstance(children[i], str) and not children[i].strip()):
+                n_args -= 1
+            i += 1
+        return children[i:]
+
+    def _merge_adjacent_strings(nodes):
+        """Join consecutive strings into one.
+
+        TexSoup can split text into several adjacent strings (for example, a
+        paragraph break after inline math becomes "\\n" and "\\nNext..."); merging
+        them lets :func:`_blobify` see the paragraph break.
+
+        """
+        merged = []
+        for node in nodes:
+            if isinstance(node, str) and merged and isinstance(merged[-1], str):
+                merged[-1] += node
+            else:
+                merged.append(node)
+        return merged
+
     def _convert_soup_node(soup_node):
         """Convert a TexSoup node into a Command, Environment, or str object."""
         if isinstance(soup_node, str):
@@ -146,14 +180,14 @@ def _parse_source_into_latex_ast(latex: str) -> Environment:
                 ],  # lsp: ignore
             )
         elif isinstance(soup_node, TexSoup.data.TexEnv):
-            n_args = len(soup_node.args)
+            children = _children_after_args(soup_node, len(soup_node.args))
             return Environment(
                 soup_node.name,
                 args=[_convert_soup_node(arg) for arg in soup_node.args],
-                contents=[
-                    _convert_soup_node(child) for child in soup_node.contents[n_args:]
-                ],
-                raw_contents="".join(str(c) for c in soup_node.contents[n_args:]),
+                contents=_merge_adjacent_strings(
+                    _convert_soup_node(child) for child in children
+                ),
+                raw_contents="".join(str(c) for c in children),
             )
         else:
             raise RuntimeError(f"Unknown TeXSoup type: {type(soup_node)}")
@@ -395,7 +429,13 @@ def _convert_choices(env: Environment, convert):
         "choice",
         "correctchoice",
     }
-    choices = util.segment(env.contents, is_choice)
+    # whitespace before the first choice (e.g., the newline after \begin{choices})
+    # doesn't belong to any choice
+    contents = list(env.contents)
+    while contents and isinstance(contents[0], str) and not contents[0].strip():
+        contents.pop(0)
+
+    choices = util.segment(contents, is_choice)
 
     # every segment starts with a Choice command and zero or more non-choice nodes
     # (strings, commands, environments, etc.)
@@ -462,13 +502,19 @@ def _blobify(s: str) -> ast.Blob:
         The resulting blob.
 
     """
-    chunks = iter(s.split("\n\n"))
-    children = [ast.Text(next(chunks))]
+    # as in TeX, a paragraph break is a line containing only whitespace
+    chunks = re.split(r"\n[ \t]*\n", s)
 
-    for chunk in chunks:
-        children.append(ast.ParBreak())
-        if not chunk.strip():
+    children = []
+    for i, chunk in enumerate(chunks):
+        if i > 0:
+            children.append(ast.ParBreak())
+
+        # whitespace next to a paragraph break is insignificant, but whitespace
+        # alone (e.g., the space in "$x$ $y$") separates its neighbors
+        if not chunk or (len(chunks) > 1 and not chunk.strip()):
             continue
+
         children.append(ast.Text(chunk))
 
     return ast.Blob(children=children)
@@ -531,7 +577,9 @@ def parse(
 
     # the only child of the root should be a problem environment
     try:
-        [prob_node] = latex_ast.contents
+        [prob_node] = [
+            c for c in latex_ast.contents if not (isinstance(c, str) and not c.strip())
+        ]
     except ValueError:
         raise ParseError("The source must contain exactly one problem environment.")
 
