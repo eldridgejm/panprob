@@ -150,6 +150,71 @@ def test_parses_problem_with_emph():
     )
 
 
+def test_italic_text_keeps_inline_math():
+    tree = parse(r"\begin{prob}\textit{and it stays above $c n^2$} forever\end{prob}")
+
+    assert tree == ast.Problem(
+        children=[
+            ast.Paragraph(
+                children=[
+                    ast.Text("and it stays above ", italic=True),
+                    ast.InlineMath("c n^2"),
+                    ast.Text(" forever"),
+                ]
+            )
+        ]
+    )
+
+
+def test_bold_text_keeps_inline_code():
+    tree = parse(
+        r"\begin{prob}\textbf{No: \mintinline{python}{arr} may not be sorted}\end{prob}"
+    )
+
+    assert tree == ast.Problem(
+        children=[
+            ast.Paragraph(
+                children=[
+                    ast.Text("No: ", bold=True),
+                    ast.InlineCode("python", "arr"),
+                    ast.Text(" may not be sorted", bold=True),
+                ]
+            )
+        ]
+    )
+
+
+def test_nested_styles_combine():
+    tree = parse(r"\begin{prob}\textbf{a \emph{b} c}\end{prob}")
+
+    assert tree == ast.Problem(
+        children=[
+            ast.Paragraph(
+                children=[
+                    ast.Text("a ", bold=True),
+                    ast.Text("b", bold=True, italic=True),
+                    ast.Text(" c", bold=True),
+                ]
+            )
+        ]
+    )
+
+
+def test_styled_text_gets_typography():
+    tree = parse(r"\begin{prob}\emph{``in place''}\end{prob}")
+
+    assert tree == ast.Problem(
+        children=[
+            ast.Paragraph(children=[ast.Text("“in place”", italic=True)])
+        ]
+    )
+
+
+def test_raises_if_styled_text_contains_a_block():
+    with raises(exceptions.ParseError):
+        parse(r"\begin{prob}\textbf{a $$x$$ b}\end{prob}")
+
+
 # math =================================================================================
 
 

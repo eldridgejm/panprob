@@ -268,19 +268,46 @@ def _convert_subprob(env: Environment, convert):
 # text formatting ----------------------------------------------------------------------
 
 
+def _styled(cmd: Command, convert, **style) -> ast.Blob:
+    """Converts a styling command's argument, applying the style to its text.
+
+    The argument is converted like any other content, so math, inline code and
+    nested styles inside it are kept. Only :class:`Text` nodes can carry a style;
+    the others are kept as they are.
+
+    """
+    children = []
+    for child in cmd.args[-1].contents:
+        node = convert(child)
+        if not isinstance(node, ast.Blob):
+            raise ParseError(
+                f"\\{cmd.name} can only contain inline content, "
+                f"not {type(node).__name__}."
+            )
+        children.extend(node.children)
+
+    def apply_style(node):
+        if not isinstance(node, ast.Text):
+            return node
+        attrs = {"bold": node.bold, "italic": node.italic, **style}
+        return ast.Text(node.text, **attrs)
+
+    return ast.Blob(children=[apply_style(c) for c in children])
+
+
 @_cmd_converter("textbf")
 def _convert_textbf(cmd: Command, convert):
-    return ast.Blob(children=[ast.Text(cmd.args[0].raw_contents, bold=True)])
+    return _styled(cmd, convert, bold=True)
 
 
 @_cmd_converter("textit")
 def _convert_textit(cmd: Command, convert):
-    return ast.Blob(children=[ast.Text(cmd.args[0].raw_contents, italic=True)])
+    return _styled(cmd, convert, italic=True)
 
 
 @_cmd_converter("emph")
 def _convert_emph(cmd: Command, convert):
-    return ast.Blob(children=[ast.Text(cmd.args[0].raw_contents, italic=True)])
+    return _styled(cmd, convert, italic=True)
 
 
 # math ---------------------------------------------------------------------------------
